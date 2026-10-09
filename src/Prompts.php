@@ -26,7 +26,7 @@ class Prompts extends Api\Storage\Json
 	{
 		parent::__construct(self::APP, self::TABLE, self::JSON_COLUMN, null,
 			'prompt_', true, 'object',
-			'/^(model|reasoning|timeout|temperature|max_tokens|tools|triggers)$/');
+			'/^(model|reasoning|timeout|temperature|max_tokens|tools|triggers|mail_acc_id|mail_folder|mail_unseen|mail_run_as)$/');
 
 		$this->convert_all_timestamps();
 	}
