@@ -214,3 +214,26 @@ function aitools_upgrade26_1_007() : string
 
 	return $GLOBALS['setup_info']['aitools']['currentver'] = '26.1.008';
 }
+
+/**
+ * Add egw_ai_trigger_state: per-prompt key/value state of triggers, which are not driven by a
+ * single request (eg. the "new mail" trigger's watermark and processed mails)
+ */
+function aitools_upgrade26_1_008() : string
+{
+	$GLOBALS['egw_setup']->oProc->CreateTable('egw_ai_trigger_state',array(
+		'fd' => array(
+			'state_id' => array('type' => 'auto','nullable' => False),
+			'prompt_id' => array('type' => 'int','precision' => '4','nullable' => False,'comment' => 'egw_ai_prompts.prompt_id'),
+			'state_key' => array('type' => 'ascii','precision' => '256','nullable' => False,'comment' => 'eg. "mail:watermark" or "mail:<message-id>"'),
+			'state_value' => array('type' => 'text','comment' => 'JSON blob'),
+			'state_modified' => array('type' => 'timestamp','nullable' => False,'default' => 'current_timestamp','comment' => 'when the state was last updated')
+		),
+		'pk' => array('state_id'),
+		'fk' => array(),
+		'ix' => array(),
+		'uc' => array(array('prompt_id','state_key'))
+	));
+
+	return $GLOBALS['setup_info']['aitools']['currentver'] = '26.1.009';
+}

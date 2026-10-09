@@ -30,5 +30,18 @@ $phpgw_baseline = array(
 		'fk' => array(),
 		'ix' => array('prompt_order'),
 		'uc' => array('prompt_name')
+	),
+	'egw_ai_trigger_state' => array(
+		'fd' => array(
+			'state_id' => array('type' => 'auto','nullable' => False),
+			'prompt_id' => array('type' => 'int','precision' => '4','nullable' => False,'comment' => 'egw_ai_prompts.prompt_id'),
+			'state_key' => array('type' => 'ascii','precision' => '256','nullable' => False,'comment' => 'eg. "mail:watermark" or "mail:<message-id>"'),
+			'state_value' => array('type' => 'text','comment' => 'JSON blob'),
+			'state_modified' => array('type' => 'timestamp','nullable' => False,'default' => 'current_timestamp','comment' => 'when the state was last updated')
+		),
+		'pk' => array('state_id'),
+		'fk' => array(),
+		'ix' => array(),
+		'uc' => array(array('prompt_id','state_key'))
 	)
 );

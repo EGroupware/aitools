@@ -256,9 +256,11 @@ class Prompts extends Api\Storage\Json
 	{
 		if (!$only_return_query)
 		{
-			foreach($keys['id'] ?? (array)$keys as $id)
+			foreach((array)($keys['id'] ?? $keys) as $id)
 			{
 				self::updateTriggers($id);
+				// triggers like "new mail" keep state between runs, which is useless without the prompt
+				TriggerState::deleteAll((int)$id);
 			}
 		}
 		$ret = parent::delete($keys, $only_return_query);
