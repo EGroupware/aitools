@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="../../../doc/etemplate2/etemplate2.0.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<!DOCTYPE overlay PUBLIC "-//EGroupware GmbH//eTemplate 2.0//EN" "https://www.egroupware.org/etemplate2.0.dtd">
+<overlay>
+	<et2-template  id="aitools.mailaccount" template="" lang="" group="0" version="26.1.001">
+		<grid width="100%">
+			<columns>
+				<column width="120"/>
+				<column/>
+			</columns>
+			<rows>
+				<row>
+					<et2-description  value="Mail account only usable by triggers, it is not shown to any user. Use a mailbox, which only receives the mails to be processed." span="all"></et2-description>
+				</row>
+				<row>
+					<et2-description  for="name" value="Name"></et2-description>
+					<et2-textbox  id="name" required="true" maxlength="128"></et2-textbox>
+				</row>
+				<row>
+					<et2-description  for="type" value="Type"></et2-description>
+					<et2-select  id="type" required="true"></et2-select>
+				</row>
+				<row>
+					<et2-description  for="host" value="JMAP URL or IMAP host"></et2-description>
+					<et2-textbox  id="host" required="true" placeholder="https://mail.example.org or imap.example.org"></et2-textbox>
+				</row>
+				<row>
+					<et2-description  for="port" value="Port"></et2-description>
+					<et2-hbox>
+						<et2-number  id="port" placeholder="993" min="1" max="65535"></et2-number>
+						<et2-select  id="ssl" style="flex: 0 0 auto"></et2-select>
+						<et2-description  value="Port and encryption are only used for IMAP." style="flex: 1 1 auto"></et2-description>
+					</et2-hbox>
+				</row>
+				<row>
+					<et2-description  for="username" value="Username"></et2-description>
+					<et2-textbox  id="username" required="true" autocomplete="off"></et2-textbox>
+				</row>
+				<row>
+					<et2-description  for="password" value="Password"></et2-description>
+					<et2-password  id="password" required="true" autocomplete="new-password"></et2-password>
+				</row>
+				<row>
+					<et2-hbox  span="all" width="100%">
+						<et2-button  label="Create" id="button[create]" accesskey="s"></et2-button>
+						<et2-button  label="Cancel" id="button[cancel]" onclick="window.close(); return false;"></et2-button>
+					</et2-hbox>
+				</row>
+			</rows>
+		</grid>
+	</et2-template>
+</overlay>

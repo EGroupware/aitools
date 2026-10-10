@@ -87,6 +87,43 @@ export class AIToolsApp extends EgwApp
 			trigger.disabled = false;
 		}
 	}
+
+	/**
+	 * Open the dialog to create a mail account for the trigger "New mail"
+	 */
+	newMailAccount()
+	{
+		this.egw.open_link(this.egw.link('/index.php', {menuaction: 'aitools.EGroupware\\AiTools\\MailTrigger\\Ui.account'}),
+			'_blank', '640x480');
+	}
+
+	/**
+	 * Called in the dialog creating a mail account, after the account was created: tell the opener
+	 *
+	 * @param acc_id
+	 * @param name
+	 */
+	mailAccountCreated(acc_id : number, name : string)
+	{
+		(<any>window.opener?.app?.aitools)?.addMailAccount?.(acc_id, name);
+	}
+
+	/**
+	 * Add a newly created mail account to the selection of the prompt dialog and select it
+	 *
+	 * @param acc_id
+	 * @param name
+	 */
+	addMailAccount(acc_id : number, name : string)
+	{
+		const select = <Et2Select><any>this.et2?.getInputWidgetById('mail_acc_id');
+		if (!select)
+		{
+			return;
+		}
+		select.select_options = [...(select.select_options || []), {value: String(acc_id), label: name}];
+		select.value = String(acc_id);
+	}
 }
 
 // Register the app with EGroupware

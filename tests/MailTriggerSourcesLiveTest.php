@@ -250,6 +250,48 @@ class MailTriggerSourcesLiveTest extends \EGroupware\Api\AppTest
 		$this->assertSame($wm_all['last_uid'], $wm_unseen['last_uid'], 'but the watermark moves on');
 	}
 
+	public function testDialogCreatesAndTestsAJmapAccount()
+	{
+		$count = count(Accounts::search());
+		$acc_id = Ui::createAndTest(['name' => 'LIVETEST dialog jmap', 'type' => 'jmap', 'host' => 'http://'.self::HOST.':8080',
+			'username' => $this->user, 'password' => $this->password]);
+		$this->acc_ids[] = $acc_id;
+
+		$this->assertTrue(Accounts::isTriggerAccount($acc_id));
+		$this->assertCount($count+1, Accounts::search());
+		$this->assertInstanceOf(Api\Mail\Imap\Jmap::class, Accounts::read($acc_id)->imapServer());
+	}
+
+	public function testDialogCreatesAndTestsAnImapAccount()
+	{
+		$acc_id = Ui::createAndTest(['name' => 'LIVETEST dialog imap', 'type' => 'imap', 'host' => self::HOST, 'port' => 993,
+			'ssl' => Api\Mail\Account::SSL_TLS, 'username' => $this->user, 'password' => $this->password]);
+		$this->acc_ids[] = $acc_id;
+
+		$this->assertTrue(Accounts::isTriggerAccount($acc_id));
+		$server = Accounts::read($acc_id)->imapServer();
+		$this->assertNotInstanceOf(Api\Mail\Imap\Jmap::class, $server, 'a plain IMAP account');
+		$this->assertNotFalse($server->getMailboxCounters('INBOX'));
+	}
+
+	public function testDialogDeletesTheAccountAgainIfLoginFails()
+	{
+		$before = array_keys(Accounts::search());
+
+		foreach(['jmap' => ['host' => 'http://'.self::HOST.':8080'], 'imap' => ['host' => self::HOST, 'port' => 993]] as $type => $extra)
+		{
+			try {
+				Ui::createAndTest($extra + ['name' => 'LIVETEST dialog wrong password', 'type' => $type,
+					'username' => $this->user, 'password' => 'definitely-wrong']);
+				$this->fail("$type: a wrong password must be rejected");
+			}
+			catch (\Throwable $e) {
+				$this->assertNotInstanceOf(\PHPUnit\Framework\AssertionFailedError::class, $e);
+			}
+			$this->assertSame($before, array_keys(Accounts::search()), "$type: the account must be deleted again");
+		}
+	}
+
 	public function testPollerEndToEndWithJmapSource()
 	{
 		$account = $this->account('jmap');

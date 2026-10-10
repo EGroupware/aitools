@@ -4,13 +4,73 @@
 <overlay>
 	<et2-template  id="aitools.prompt.prompt" template="" lang="" group="0" version="19.1.001"><et2-ai><et2-textarea  id="text" rows="18" width="100%" required="true"></et2-textarea></et2-ai>
 	</et2-template>
-	<et2-template  id="aitools.prompt.triggers" template="" lang="" group="0" version="19.1.001">
-		<et2-select  id="triggers" multiple="true" emptyLabel="Context-menu">
-			<option value="menu">Context-menu</option>
-			<option value="add">Entry added</option>
-			<option value="update">Entry updated</option>
-			<option value="delete">Entry deleted</option>
-		</et2-select>
+	<et2-template  id="aitools.prompt.triggers" template="" lang="" group="0" version="26.1.001">
+		<grid width="100%">
+			<columns>
+				<column width="120"/>
+				<column/>
+			</columns>
+			<rows>
+				<row>
+					<et2-select  id="triggers" multiple="true" emptyLabel="Context-menu" span="all">
+						<option value="menu">Context-menu</option>
+						<option value="add">Entry added</option>
+						<option value="update">Entry updated</option>
+						<option value="delete">Entry deleted</option>
+						<option value="mail">New mail</option>
+					</et2-select>
+				</row>
+				<row>
+					<et2-description  value="Settings for the trigger 'New mail': the prompt runs once for every new mail of the folder, the mailbox is checked every 5 minutes." span="all"></et2-description>
+				</row>
+				<row>
+					<et2-description  for="mail_acc_id" value="Mail account"></et2-description>
+					<et2-hbox>
+						<et2-select  id="mail_acc_id" emptyLabel="Select a mail account for the trigger" statustext="Mail accounts only usable by triggers, they are not shown to any user"></et2-select>
+						<et2-button  label="New account" image="add" onclick="app.aitools.newMailAccount" style="flex: 0 0 auto"></et2-button>
+					</et2-hbox>
+				</row>
+				<row>
+					<et2-description  for="mail_folder" value="Folder"></et2-description>
+					<et2-hbox>
+						<et2-textbox  id="mail_folder" placeholder="INBOX"></et2-textbox>
+						<et2-checkbox  id="mail_unseen" label="Only unseen mails" style="flex: 0 0 auto" statustext="Ignore mails, which were already read, when we look at them"></et2-checkbox>
+					</et2-hbox>
+				</row>
+				<row>
+					<et2-description  for="mail_run_as" value="Run as"></et2-description>
+					<et2-select-account  id="mail_run_as" statustext="Service user running the prompt, tools called by the prompt act with the rights of this user"></et2-select-account>
+				</row>
+				<row disabled="!@id">
+					<et2-description  value="Last check"></et2-description>
+					<et2-hbox>
+						<et2-date-time  id="mail_last_run" readonly="true"></et2-date-time>
+						<et2-description  value="Waiting mails" style="flex: 0 0 auto"></et2-description>
+						<et2-description  id="mail_queued"></et2-description>
+					</et2-hbox>
+				</row>
+				<row disabled="!@mail_log">
+					<et2-description  value="Latest results"></et2-description>
+					<grid id="mail_log" width="100%">
+						<columns>
+							<column width="140"/>
+							<column width="60"/>
+							<column/>
+						</columns>
+						<rows>
+							<row class="$row_cont[status]">
+								<et2-date-time  id="${row}[time]" readonly="true"></et2-date-time>
+								<et2-description  id="${row}[status]"></et2-description>
+								<et2-vbox>
+									<et2-description  id="${row}[subject]"></et2-description>
+									<et2-description  id="${row}[error]"></et2-description>
+								</et2-vbox>
+							</row>
+						</rows>
+					</grid>
+				</row>
+			</rows>
+		</grid>
 	</et2-template>
 	<et2-template  id="aitools.prompt.tools" template="" lang="" group="0" version="19.1.001">
 		<et2-select  id="tools" placeholder="None" multiple="true"></et2-select>
@@ -87,7 +147,7 @@
 					<et2-select-account  id="account_id" multiple="true" emptyLabel="All"></et2-select-account>
 				</row>
 				<row>
-					<et2-tabbox  id="tabs" class="et2_nowrap" width="100%" span="all" tabHeight="240">
+					<et2-tabbox  id="tabs" class="et2_nowrap" width="100%" span="all" tabHeight="360">
 						<tabs>
 							<tab id="prompt" label="Prompt"/>
 							<tab id="overrides" label="Overrides"/>

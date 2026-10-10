@@ -7,7 +7,9 @@ ai tools are processing...	aitools	en	AI Tools are processing...
 aitools	common	en	AI Tools
 checking grammar and spelling...	aitools	en	Checking grammar and spelling...
 composing thank you note...	aitools	en	Composing thank you note...
+connection failed: %1	aitools	en	Connection failed: %1
 context-menu	aitools	en	Context-menu
+could not open the inbox	aitools	en	Could not open the INBOX
 create a contact from the signature	common	en	Create a contact from the signature
 creating meeting follow-up...	aitools	en	Creating meeting follow-up...
 customize prompts	admin	en	Customize prompts
@@ -26,9 +28,18 @@ generate	aitools	en	Generate
 generate a subject	aitools	en	Generate a subject
 generating professional reply...	aitools	en	Generating professional reply...
 ids starting with 'aiassist.generate.' are placed in the 'generate' sub-menu	aitools	en	IDs starting with 'aiassist.generate.' are placed in the 'Generate' sub-menu
+ignore mails, which were already read, when we look at them	aitools	en	Ignore mails, which were already read, when we look at them
+imap	aitools	en	IMAP
 insert after	aitools	en	Insert after
 insert before	aitools	en	Insert before
 invalid model %1, not supported by endpoint!	common	en	Invalid model %1, not supported by endpoint!
+jmap (eg. stalwart)	aitools	en	JMAP (eg. Stalwart)
+jmap url or imap host	aitools	en	JMAP URL or IMAP host
+last check	aitools	en	Last check
+latest results	aitools	en	Latest results
+mail account	aitools	en	Mail account
+mail account only usable by triggers, it is not shown to any user. use a mailbox, which only receives the mails to be processed.	aitools	en	Mail account only usable by triggers, it is not shown to any user. Use a mailbox, which only receives the mails to be processed.
+mail accounts only usable by triggers, they are not shown to any user	aitools	en	Mail accounts only usable by triggers, they are not shown to any user
 make concise	aitools	en	Make concise
 make more casual	aitools	en	Make more casual
 make more formal	aitools	en	Make more formal
@@ -39,22 +50,34 @@ maximum number of tokens	aitools	en	Maximum number of tokens
 meeting follow-up	aitools	en	Meeting follow-up
 missing ai configuration: api url or model!	common	en	Missing AI configuration: API URL or Model!
 model	aitools	en	Model
+new account	aitools	en	New account
+new mail	aitools	en	New mail
 no models found, maybe endpoint not correctly configured!	common	en	No models found, maybe endpoint not correctly configured!
 no result received from ai	aitools	en	No result received from AI
+only administrators can set up the "new mail" trigger.	aitools	en	Only administrators can set up the "New mail" trigger.
+only unseen mails	aitools	en	Only unseen mails
 order	aitools	en	Order
 overrides	aitools	en	Overrides
 overriding what's set in the aitools app configuration	aitools	en	Overriding what's set in the AiTools app configuration
 please do not modify stock prompts, disable them instead and add your own.	aitools	en	Please do NOT modify stock prompts, disable them instead and add your own.
+please select a mail account for the trigger.	aitools	en	Please select a mail account for the trigger.
+please select the user the trigger runs as.	aitools	en	Please select the user the trigger runs as.
+port and encryption are only used for imap.	aitools	en	Port and encryption are only used for IMAP.
 processing stops without result(!), if this number of tokens is reached.	aitools	en	Processing stops without result(!), if this number of tokens is reached.
 professional reply	aitools	en	Professional reply
 prompt	aitools	en	Prompt
 reasoning effort	aitools	en	Reasoning effort
+run as	aitools	en	Run as
+select a mail account for the trigger	aitools	en	Select a mail account for the trigger
+service user running the prompt, tools called by the prompt act with the rights of this user	aitools	en	Service user running the prompt, tools called by the prompt act with the rights of this user
+settings for the trigger 'new mail': the prompt runs once for every new mail of the folder, the mailbox is checked every 5 minutes.	aitools	en	Settings for the trigger 'New mail': the prompt runs once for every new mail of the folder, the mailbox is checked every 5 minutes.
 summarize text	aitools	en	Summarize text
 summarizing your text...	aitools	en	Summarizing your text...
 temperature	aitools	en	Temperature
 text processed successfully	aitools	en	Text processed successfully
 thank you note	aitools	en	Thank you note
 this id is already in use!	aitools	en	This ID is already in use!
+this user has no access to the ai tools app.	aitools	en	This user has no access to the AI Tools app.
 timeout	aitools	en	Timeout
 tools	aitools	en	Tools
 translate	aitools	en	Translate
@@ -62,3 +85,4 @@ translating to %1...	aitools	en	Translating to %1...
 translation languages	aitools	en	Translation languages
 triggers	aitools	en	Triggers
 usage limit reached. please contact your administrator.	aitools	en	Usage limit reached. Please contact your administrator.
+waiting mails	aitools	en	Waiting mails

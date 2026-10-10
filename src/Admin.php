@@ -86,6 +86,15 @@ class Admin
 						Api\Etemplate::set_validation_error('name', lang('This ID is already in use!'));
 						break;
 					}
+					if (($errors = MailTrigger\Jobs::validate($content)))
+					{
+						foreach($errors as $name => $message)
+						{
+							Api\Etemplate::set_validation_error($name, $message);
+						}
+						unset($button);
+						break;
+					}
 					elseif (!$this->prompts->save($content))
 					{
 						Api\Framework::refresh_opener(lang('Entry saved.'),
@@ -123,8 +132,14 @@ class Admin
 		$readonlys = [
 			'button[delete]' => empty($content['id']),
 		];
+		// state of the "new mail" trigger: last run, queue and log of the last results
+		if (!empty($content['id']))
+		{
+			$content = array_merge($content, MailTrigger\Jobs::status((int)$content['id']));
+		}
 		$sel_options = [
 			'tools' => Api\CalDAV\OpenAPI::operationIds(),
+			'mail_acc_id' => MailTrigger\Accounts::search(),
 		];
 		$tmpl = new Api\Etemplate(self::APP.'.prompt');
 		$tmpl->exec(self::APP.'.'.self::class.'.edit', $content, $sel_options, $readonlys, $content, 2);

@@ -1,6 +1,8 @@
 ai service configuration	aitools	de	KI Service-Konfiguration
 aitools	common	de	KI-Tools
+connection failed: %1	aitools	de	Verbindung fehlgeschlagen: %1
 context-menu	aitools	de	Kontextmenü
+could not open the inbox	aitools	de	Der Posteingang konnte nicht geöffnet werden
 create a contact from the signature	common	de	Lege aus der Signatur einen Kontakt an
 customize prompts	admin	de	Prompts anpassen
 deepl.com configuration	aitools	de	DeepL.com - Konfiguration
@@ -13,24 +15,46 @@ extra high	aitools	de	Extra hoch
 fix grammar & spelling	aitools	de	Grammatik & Rechtschreibung korrigieren
 generate	aitools	de	Generiere
 generate a subject	aitools	de	Betreff generieren
+ignore mails, which were already read, when we look at them	aitools	de	E-Mails ignorieren, die bereits gelesen sind, wenn wir sie prüfen
+imap	aitools	de	IMAP
 insert after	aitools	de	Dahinter einfügen
 insert before	aitools	de	Davor einfügen
+jmap (eg. stalwart)	aitools	de	JMAP (z.B. Stalwart)
+jmap url or imap host	aitools	de	JMAP-URL oder IMAP-Server
+last check	aitools	de	Letzte Prüfung
+latest results	aitools	de	Letzte Ergebnisse
+mail account	aitools	de	E-Mail-Konto
+mail account only usable by triggers, it is not shown to any user. use a mailbox, which only receives the mails to be processed.	aitools	de	E-Mail-Konto, das nur von Triggern genutzt werden kann, es wird keinem Benutzer angezeigt. Verwenden Sie ein Postfach, das nur die zu verarbeitenden E-Mails erhält.
+mail accounts only usable by triggers, they are not shown to any user	aitools	de	E-Mail-Konten, die nur von Triggern genutzt werden können, sie werden keinem Benutzer angezeigt
 make concise	aitools	de	Prägnant formulieren
 make more casual	aitools	de	Lockerer formulieren
 make more formal	aitools	de	Formeller formulieren
 maximum number of tokens	aitools	de	Maximale Anzahl von Tokens
 meeting follow-up	aitools	de	Nachbereitung des Meetings
+new account	aitools	de	Neues Konto
+new mail	aitools	de	Neue E-Mail
+only administrators can set up the "new mail" trigger.	aitools	de	Nur Administratoren können den Trigger "Neue E-Mail" einrichten.
+only unseen mails	aitools	de	Nur ungelesene E-Mails
 order	aitools	de	Reihenfolge
 overrides	aitools	de	Überschreiben
 overriding what's set in the aitools app configuration	aitools	de	Überschreiben der in der KI-Tools App-Konfiguration festgelegten Einstellungen
 please do not modify stock prompts, disable them instead and add your own.	aitools	de	Bitte ändern Sie die Standard-Eingabeaufforderungen NICHT, sondern deaktivieren Sie sie stattdessen und fügen Sie Ihre eigenen hinzu.
+please select a mail account for the trigger.	aitools	de	Bitte wählen Sie ein E-Mail-Konto für den Trigger.
+please select the user the trigger runs as.	aitools	de	Bitte wählen Sie den Benutzer, als der der Trigger läuft.
+port and encryption are only used for imap.	aitools	de	Port und Verschlüsselung werden nur für IMAP verwendet.
 processing stops without result(!), if this number of tokens is reached.	aitools	de	Die Verarbeitung wird ohne Ergebnis beendet (!), wenn diese Anzahl an Tokens erreicht ist.
 professional reply	aitools	de	Professionelle Antwort
+run as	aitools	de	Ausführen als
+select a mail account for the trigger	aitools	de	E-Mail-Konto für den Trigger wählen
+service user running the prompt, tools called by the prompt act with the rights of this user	aitools	de	Dienstbenutzer, der den Prompt ausführt, vom Prompt aufgerufene Tools handeln mit den Rechten dieses Benutzers
+settings for the trigger 'new mail': the prompt runs once for every new mail of the folder, the mailbox is checked every 5 minutes.	aitools	de	Einstellungen für den Trigger 'Neue E-Mail': der Prompt läuft einmal für jede neue E-Mail des Ordners, das Postfach wird alle 5 Minuten geprüft.
 summarize text	aitools	de	Text zusammenfassen
 thank you note	aitools	de	Dankschreiben
 this id is already in use!	aitools	de	Diese ID ist Bereits in Benutzung!
+this user has no access to the ai tools app.	aitools	de	Dieser Benutzer hat keinen Zugriff auf die AI-Tools-Anwendung.
 tools	aitools	de	Werkzeuge
 translate	aitools	de	Übersetzen
 translation languages	aitools	de	Übersetzungssprachen
 triggers	aitools	de	Trigger
 usage limit reached. please contact your administrator.	aitools	de	Maximale Nutzung / Tokenlimit erreicht. Bitte benachrichtigen Sie Ihren Administrator.
+waiting mails	aitools	de	Wartende E-Mails

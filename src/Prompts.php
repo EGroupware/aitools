@@ -242,6 +242,9 @@ class Prompts extends Api\Storage\Json
 		// a disabled prompt must not stay registered as a trigger, or it keeps firing
 		self::updateTriggers($this->data['id'], $this->data['disabled'] ? [] : ($this->data['triggers'] ?? []), $this->data['apps'] ?? []);
 
+		// the "new mail" trigger is polled by an async job, which needs to be registered, replaced or cancelled
+		MailTrigger\Jobs::sync($this->data);
+
 		return $ret;
 	}
 
@@ -259,8 +262,9 @@ class Prompts extends Api\Storage\Json
 			foreach((array)($keys['id'] ?? $keys) as $id)
 			{
 				self::updateTriggers($id);
-				// triggers like "new mail" keep state between runs, which is useless without the prompt
+				// triggers like "new mail" keep state between runs and are polled by an async job, both useless without the prompt
 				TriggerState::deleteAll((int)$id);
+				MailTrigger\Jobs::cancel((int)$id);
 			}
 		}
 		$ret = parent::delete($keys, $only_return_query);
