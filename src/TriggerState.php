@@ -148,7 +148,7 @@ class TriggerState
 		$db = self::db();
 		// array_merge(), as the numeric keys of the raw conditions must not overwrite each other
 		$db->delete(self::TABLE, array_merge(['prompt_id' => $prompt_id], self::prefixWhere($prefix), [
-			$db->unix_timestamp('state_modified').' < '.(int)$before,
+			Api\Db\SqlFragment::raw($db->unix_timestamp('state_modified').' < '.(int)$before),
 		]), __LINE__, __FILE__, self::APP);
 
 		return $db->affected_rows();
@@ -179,7 +179,7 @@ class TriggerState
 	 */
 	protected static function prefixWhere(string $prefix) : array
 	{
-		return $prefix === '' ? [] : ['state_key LIKE '.self::db()->quote(addcslashes($prefix, '%_\\').'%')];
+		return $prefix === '' ? [] : [Api\Db\SqlFragment::raw('state_key LIKE '.self::db()->quote(addcslashes($prefix, '%_\\').'%'))];
 	}
 
 	/**
