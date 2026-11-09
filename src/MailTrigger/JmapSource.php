@@ -82,7 +82,9 @@ class JmapSource implements Source
 				]);
 				if (!isset($changes['newState']))
 				{
-					if (($changes['type'] ?? null) !== 'cannotCalculateChanges')
+					// the server can not calculate the changes since that state, or does not even understand it
+					// (a state we stored is the only thing we send, so that is not our mistake): start over
+					if (!in_array($changes['type'] ?? null, ['cannotCalculateChanges', 'invalidArguments'], true))
 					{
 						throw new Api\Exception('Email/changes failed: '.json_encode($changes));
 					}
