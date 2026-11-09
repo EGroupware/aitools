@@ -1,3 +1,4 @@
+active until %1	aitools	en	Active until %1
 ai api key	aitools	en	AI API Key
 ai api url	aitools	en	AI API URL
 ai model provider	aitools	en	AI Model Provider
@@ -54,6 +55,7 @@ new account	aitools	en	New account
 new mail	aitools	en	New mail
 no models found, maybe endpoint not correctly configured!	common	en	No models found, maybe endpoint not correctly configured!
 no result received from ai	aitools	en	No result received from AI
+not available, only polling: %1	aitools	en	Not available, only polling: %1
 only administrators can set up the "new mail" trigger.	aitools	en	Only administrators can set up the "New mail" trigger.
 only unseen mails	aitools	en	Only unseen mails
 order	aitools	en	Order
@@ -66,6 +68,7 @@ port and encryption are only used for imap.	aitools	en	Port and encryption are o
 processing stops without result(!), if this number of tokens is reached.	aitools	en	Processing stops without result(!), if this number of tokens is reached.
 professional reply	aitools	en	Professional reply
 prompt	aitools	en	Prompt
+push	aitools	en	Push
 reasoning effort	aitools	en	Reasoning effort
 run as	aitools	en	Run as
 select a mail account for the trigger	aitools	en	Select a mail account for the trigger
@@ -85,4 +88,5 @@ translating to %1...	aitools	en	Translating to %1...
 translation languages	aitools	en	Translation languages
 triggers	aitools	en	Triggers
 usage limit reached. please contact your administrator.	aitools	en	Usage limit reached. Please contact your administrator.
+waiting for the mail server to verify the subscription	aitools	en	Waiting for the mail server to verify the subscription
 waiting mails	aitools	en	Waiting mails

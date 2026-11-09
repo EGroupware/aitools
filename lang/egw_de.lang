@@ -1,3 +1,4 @@
+active until %1	aitools	de	Aktiv bis %1
 ai service configuration	aitools	de	KI Service-Konfiguration
 aitools	common	de	KI-Tools
 connection failed: %1	aitools	de	Verbindung fehlgeschlagen: %1
@@ -33,6 +34,7 @@ maximum number of tokens	aitools	de	Maximale Anzahl von Tokens
 meeting follow-up	aitools	de	Nachbereitung des Meetings
 new account	aitools	de	Neues Konto
 new mail	aitools	de	Neue E-Mail
+not available, only polling: %1	aitools	de	Nicht verfügbar, es wird nur abgefragt: %1
 only administrators can set up the "new mail" trigger.	aitools	de	Nur Administratoren können den Trigger "Neue E-Mail" einrichten.
 only unseen mails	aitools	de	Nur ungelesene E-Mails
 order	aitools	de	Reihenfolge
@@ -44,6 +46,7 @@ please select the user the trigger runs as.	aitools	de	Bitte wählen Sie den Ben
 port and encryption are only used for imap.	aitools	de	Port und Verschlüsselung werden nur für IMAP verwendet.
 processing stops without result(!), if this number of tokens is reached.	aitools	de	Die Verarbeitung wird ohne Ergebnis beendet (!), wenn diese Anzahl an Tokens erreicht ist.
 professional reply	aitools	de	Professionelle Antwort
+push	aitools	de	Push
 run as	aitools	de	Ausführen als
 select a mail account for the trigger	aitools	de	E-Mail-Konto für den Trigger wählen
 service user running the prompt, tools called by the prompt act with the rights of this user	aitools	de	Dienstbenutzer, der den Prompt ausführt, vom Prompt aufgerufene Tools handeln mit den Rechten dieses Benutzers
@@ -57,4 +60,5 @@ translate	aitools	de	Übersetzen
 translation languages	aitools	de	Übersetzungssprachen
 triggers	aitools	de	Trigger
 usage limit reached. please contact your administrator.	aitools	de	Maximale Nutzung / Tokenlimit erreicht. Bitte benachrichtigen Sie Ihren Administrator.
+waiting for the mail server to verify the subscription	aitools	de	Warte darauf, dass der Mailserver das Abonnement bestätigt
 waiting mails	aitools	de	Wartende E-Mails

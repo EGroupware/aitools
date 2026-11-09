@@ -263,8 +263,8 @@ class Prompts extends Api\Storage\Json
 			{
 				self::updateTriggers($id);
 				// triggers like "new mail" keep state between runs and are polled by an async job, both useless without the prompt
+				MailTrigger\Jobs::cancel((int)$id);	// needs the state to unsubscribe from push
 				TriggerState::deleteAll((int)$id);
-				MailTrigger\Jobs::cancel((int)$id);
 			}
 		}
 		$ret = parent::delete($keys, $only_return_query);

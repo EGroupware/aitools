@@ -37,6 +37,16 @@ class JmapSource implements Source
 	}
 
 	/**
+	 * The JMAP client of the account, eg. to manage the push subscription
+	 *
+	 * @return Api\Mail\Jmap\Http
+	 */
+	public function jmapClient() : Api\Mail\Jmap\Http
+	{
+		return $this->jmap;
+	}
+
+	/**
 	 * @inheritDoc
 	 */
 	public function init() : array

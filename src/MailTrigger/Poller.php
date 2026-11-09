@@ -177,6 +177,7 @@ class Poller
 		{
 			return ['skipped' => 'locked'] + $summary;
 		}
+		$source = null;
 		try {
 			$source = ($this->source_factory)($prompt);
 			$watermark = TriggerState::get($id, self::KEY_WATERMARK);
@@ -249,6 +250,11 @@ class Poller
 		}
 		finally {
 			TriggerState::delete($id, self::KEY_LOCK);
+		}
+		// a JMAP account additionally gets pushed about new mails, polling continues as fallback; never throws
+		if ($source instanceof JmapSource && !$summary['initialised'])
+		{
+			Push::ensure($prompt, $source->jmapClient());
 		}
 		return $summary;
 	}

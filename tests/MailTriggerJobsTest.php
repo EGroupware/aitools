@@ -218,7 +218,7 @@ class MailTriggerJobsTest extends \EGroupware\Api\AppTest
 
 	public function testStatus()
 	{
-		$this->assertSame(['mail_last_run' => null, 'mail_queued' => 0, 'mail_log' => []], Jobs::status(self::PROMPT_ID));
+		$this->assertSame(['mail_last_run' => null, 'mail_queued' => 0, 'mail_log' => [], 'mail_push' => ''], Jobs::status(self::PROMPT_ID));
 
 		TriggerState::set(self::PROMPT_ID, Poller::KEY_WATERMARK, ['type' => 'imap', 'last_run' => 1234567890]);
 		TriggerState::set(self::PROMPT_ID, Poller::KEY_PENDING, [['id' => '1'], ['id' => '2']]);

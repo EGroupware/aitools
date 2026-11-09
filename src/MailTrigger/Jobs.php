@@ -69,6 +69,7 @@ class Jobs
 			if ($existing)
 			{
 				$async->cancel_timer($id);
+				Push::unsubscribe((int)$prompt['id']);
 				TriggerState::delete((int)$prompt['id'], Poller::KEY_WATERMARK);
 				TriggerState::delete((int)$prompt['id'], Poller::KEY_PENDING);
 			}
@@ -94,6 +95,7 @@ class Jobs
 	public static function cancel(int $prompt_id) : void
 	{
 		(new Api\Asyncservice())->cancel_timer(self::jobId($prompt_id));
+		Push::unsubscribe($prompt_id);
 	}
 
 	/**
@@ -133,8 +135,9 @@ class Jobs
 	 * State of the trigger of a prompt for display: last run and the log
 	 *
 	 * @param int $prompt_id
-	 * @return array with keys "mail_last_run" (timestamp or null), "mail_queued" (number of mails waiting)
-	 *  and "mail_log" (rows of time, status, id, subject, error; newest first, row-index starting with 1)
+	 * @return array with keys "mail_last_run" (timestamp or null), "mail_queued" (number of mails waiting),
+	 *  "mail_push" (state of the JMAP push, empty if none) and "mail_log" (rows of time, status, id, subject, error;
+	 *  newest first, row-index starting with 1)
 	 */
 	public static function status(int $prompt_id) : array
 	{
@@ -145,6 +148,27 @@ class Jobs
 			'mail_last_run' => $watermark['last_run'] ?? null,
 			'mail_queued'   => count((array)TriggerState::get($prompt_id, Poller::KEY_PENDING, [])),
 			'mail_log'      => $log ? array_combine(range(1, count($log)), $log) : [],
+			'mail_push'     => self::pushStatus((array)TriggerState::get($prompt_id, Push::KEY, [])),
 		];
+	}
+
+	/**
+	 * Push state for display
+	 *
+	 * @param array $push state of Push
+	 * @return string "" (no push), "active until <date>" or the error
+	 */
+	protected static function pushStatus(array $push) : string
+	{
+		if (!empty($push['error']))
+		{
+			return lang('Not available, only polling: %1', $push['error']);
+		}
+		if (empty($push['expires']))
+		{
+			return '';
+		}
+		return !empty($push['verified']) ? lang('Active until %1', Api\DateTime::to($push['expires'], '')) :
+			lang('Waiting for the mail server to verify the subscription');
 	}
 }

@@ -56,6 +56,10 @@ class MailTriggerSourcesLiveTest extends \EGroupware\Api\AppTest
 			try {
 				$ids = $this->jmap->call('Email/query', ['accountId' => $this->jmap->accountId, 'filter' => ['subject' => 'LIVETEST']])['ids'] ?? [];
 				if ($ids) $this->jmap->call('Email/set', ['accountId' => $this->jmap->accountId, 'destroy' => $ids]);
+				// push subscriptions of test prompts (ids from 2000000000) of an interrupted run
+				$leftover = array_column(array_filter($this->jmap->getPushSubscriptions()['list'] ?? [], static fn($sub) =>
+					preg_match('/^egw-aitools-.*-(\d+)$/', $sub['deviceClientId'] ?? '', $m) && (int)$m[1] >= 2000000000), 'id');
+				foreach($leftover as $sub_id) $this->jmap->destroyPushSubscription($sub_id);
 				$boxes = $this->jmap->call('Mailbox/get', ['accountId' => $this->jmap->accountId, 'ids' => null, 'properties' => ['name']])['list'] ?? [];
 				$del = array_column(array_filter($boxes, static fn($b) => str_starts_with($b['name'], 'LIVETEST')), 'id');
 				if ($del) $this->jmap->call('Mailbox/set', ['accountId' => $this->jmap->accountId, 'destroy' => $del, 'onDestroyRemoveEmails' => true]);
@@ -292,6 +296,58 @@ class MailTriggerSourcesLiveTest extends \EGroupware\Api\AppTest
 		}
 	}
 
+	/**
+	 * Opt-in (MAILTRIGGER_LIVE_PUSH=1): the JMAP server has to reach EGroupware via https (the hostname set in setup),
+	 * and Stalwart limits verifying push subscriptions to about one per minute, so repeated runs fail.
+	 */
+	public function testPushStateChangeMakesThePollJobDue()
+	{
+		if (!getenv('MAILTRIGGER_LIVE_PUSH'))
+		{
+			$this->markTestSkipped('Set MAILTRIGGER_LIVE_PUSH=1 to test push against the local Stalwart, which needs to reach EGroupware by https');
+		}
+		$account = $this->account('jmap');
+		$GLOBALS['egw_info']['user']['apps']['aitools'] = ['enabled' => 1, 'status' => 1];
+		$prompt = ['id' => 2000000050, 'name' => 'live push', 'text' => 'test', 'triggers' => ['mail'],
+			'mail_acc_id' => (int)$account->acc_id, 'mail_run_as' => (int)$GLOBALS['egw_info']['user']['account_id']];
+		$async = new Api\Asyncservice();
+		$job = static fn() => ($jobs = $async->read(Jobs::jobId(2000000050))) ? current($jobs) : null;
+		Jobs::cancel(2000000050);
+		try {
+			Jobs::sync($prompt);
+			$row = $job();
+			$row['next'] = time()+3600;
+			$async->write($row, true);
+
+			$jmap = (new JmapSource($account, 'INBOX'))->jmapClient();
+			$state = Push::ensure($prompt, $jmap, true);
+			$this->assertArrayNotHasKey('error', $state, 'subscribing failed: '.json_encode($state));
+			$this->assertNotEmpty($state['id']);
+
+			$ours = array_values(array_filter($jmap->getPushSubscriptions()['list'], static fn($s) => $s['deviceClientId'] === Push::deviceClientId(2000000050)));
+			$this->assertCount(1, $ours, 'the subscription must exist at the server');
+			$this->assertSame($state['id'], $ours[0]['id']);
+
+			// the server calls push.php to verify the subscription, which answers and confirms it to the server
+			$verified = $this->waitFor(static fn() => ($v = \EGroupware\AiTools\TriggerState::get(2000000050, Push::KEY)['verified'] ?? null) ? [$v] : [], 30);
+			$this->assertNotEmpty($verified, 'the server did not verify the subscription, it needs to call '.Push::url(2000000050).' (and limits verifications to ~1 per minute)');
+
+			$this->deliver('LIVETEST push');
+			$due = $this->waitFor(static fn() => ($row = $job()) && (int)$row['next'] <= time() ? [$row] : [], 90);
+			$this->assertNotEmpty($due, 'the server did not call '.Push::url(2000000050).', or push.php did not make the job due');
+
+			// ensure() is idempotent: still one subscription
+			Push::ensure($prompt, $jmap, true);
+			$this->assertCount(1, array_filter($jmap->getPushSubscriptions()['list'], static fn($s) => $s['deviceClientId'] === Push::deviceClientId(2000000050)));
+		}
+		finally {
+			Jobs::cancel(2000000050);	// also unsubscribes
+			\EGroupware\AiTools\TriggerState::deleteAll(2000000050);
+		}
+		$this->assertCount(0, array_filter($jmap->getPushSubscriptions()['list'], static fn($s) => $s['deviceClientId'] === Push::deviceClientId(2000000050)),
+			'cancelling the job must remove the subscription');
+	}
+
 	public function testPollerEndToEndWithJmapSource()
 	{
 		$account = $this->account('jmap');
@@ -316,6 +372,8 @@ class MailTriggerSourcesLiveTest extends \EGroupware\Api\AppTest
 			$this->assertCount(2, $processed, 'no mail twice');
 		}
 		finally {
+			// the poller subscribes to push for a JMAP account
+			Push::unsubscribe(2000000020);
 			\EGroupware\AiTools\TriggerState::deleteAll(2000000020);
 		}
 	}

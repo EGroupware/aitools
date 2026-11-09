@@ -49,6 +49,10 @@
 						<et2-description  id="mail_queued"></et2-description>
 					</et2-hbox>
 				</row>
+				<row disabled="!@mail_push">
+					<et2-description  value="Push"></et2-description>
+					<et2-description  id="mail_push"></et2-description>
+				</row>
 				<row disabled="!@mail_log">
 					<et2-description  value="Latest results"></et2-description>
 					<grid id="mail_log" width="100%">
