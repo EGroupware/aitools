@@ -28,10 +28,14 @@ use EGroupware\Api;
 class AjaxActionTest extends \EGroupware\Api\AppTest
 {
 	protected $prompt_ids = [];
+	protected $had_admin;
 
 	protected function setUp() : void
 	{
 		parent::setUp();
+		// the prompt administration is for admins only, see Admin::__construct()
+		$this->had_admin = $GLOBALS['egw_info']['user']['apps']['admin'] ?? null;
+		$GLOBALS['egw_info']['user']['apps']['admin'] = true;
 		Api\Json\Response::get()->initResponseArray();
 		Api\Cache::unsetSession('aitools', 'index');
 	}
@@ -47,6 +51,8 @@ class AjaxActionTest extends \EGroupware\Api\AppTest
 		}
 		$this->prompt_ids = [];
 		Api\Cache::unsetSession('aitools', 'index');
+		if ($this->had_admin === null) unset($GLOBALS['egw_info']['user']['apps']['admin']);
+		else $GLOBALS['egw_info']['user']['apps']['admin'] = $this->had_admin;
 		parent::tearDown();
 	}
 

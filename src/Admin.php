@@ -37,6 +37,12 @@ class Admin
 	 */
 	public function __construct()
 	{
+		// the prompts apply to every user: only admins may see or change them, matching the admin
+		// menu that links here (Hooks::allHooks()) - aitools' run rights are all a menuaction needs
+		if (empty($GLOBALS['egw_info']['user']['apps']['admin']))
+		{
+			throw new Api\Exception\NoPermission\Admin();
+		}
 		$this->prompts = new Prompts();
 
 		Api\Translation::add_app(self::APP);

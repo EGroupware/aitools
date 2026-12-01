@@ -94,7 +94,18 @@ class PromptsTriggerAndDeleteTest extends \EGroupware\Api\AppTest
 		$survivor_id = $survivor->data['id'];
 		$this->prompt_ids[] = $survivor_id;
 
-		$admin = new Admin();
+		// the prompt administration is for admins only, see Admin::__construct()
+		$had_admin = $GLOBALS['egw_info']['user']['apps']['admin'] ?? null;
+		$GLOBALS['egw_info']['user']['apps']['admin'] = true;
+		try
+		{
+			$admin = new Admin();
+		}
+		finally
+		{
+			if ($had_admin === null) unset($GLOBALS['egw_info']['user']['apps']['admin']);
+			else $GLOBALS['egw_info']['user']['apps']['admin'] = $had_admin;
+		}
 		$action = new \ReflectionMethod($admin, 'action');
 		$action->setAccessible(true);
 		$action->invoke($admin, 'delete', [$id], false);
