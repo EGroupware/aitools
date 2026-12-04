@@ -22,6 +22,9 @@ class MailTriggerAccountsTest extends \EGroupware\Api\AppTest
 	protected array $acc_ids = [];
 	/** @var mixed admin app right of the test user before the test */
 	protected $admin_before;
+	/** @var string|null stored owner id before the test, restored in tearDown(), if a test changed it */
+	protected ?string $owner_before = null;
+	protected bool $restore_owner = false;
 
 	protected function setUp() : void
 	{
@@ -45,6 +48,10 @@ class MailTriggerAccountsTest extends \EGroupware\Api\AppTest
 			$GLOBALS['egw_info']['user']['apps']['admin'] = $this->admin_before;
 		}
 		unset($GLOBALS['egw_info']['flags']['async-service']);
+		if ($this->restore_owner)
+		{
+			Api\Config::save_value(Accounts::CONFIG_OWNER, $this->owner_before, 'aitools');
+		}
 		parent::tearDown();
 	}
 
@@ -66,8 +73,64 @@ class MailTriggerAccountsTest extends \EGroupware\Api\AppTest
 		$this->assertGreaterThan(0, $id);
 		$this->assertSame($id, Accounts::ownerId(), 'owner id must be stable between calls');
 		$this->assertSame(0, Api\Accounts::getInstance()->exists($id), 'owner id must not belong to a real user or group');
-		$this->assertLessThan((int)$GLOBALS['egw']->db->select('egw_accounts', 'MAX(account_id)', false, __LINE__, __FILE__)->fetchColumn(), $id,
-			'owner id must be below the highest used account_id, so autoincrement never hands it out');
+	}
+
+	/**
+	 * Change the stored owner id for one test, tearDown() restores the previous value
+	 *
+	 * @param int|null $id null to remove it, as on an install which never used a mail trigger
+	 */
+	protected function setStoredOwnerId(?int $id) : void
+	{
+		if (!$this->restore_owner)
+		{
+			$stored = Api\Config::read('aitools')[Accounts::CONFIG_OWNER] ?? null;
+			$this->owner_before = isset($stored) ? (string)$stored : null;
+			$this->restore_owner = true;
+		}
+		Api\Config::save_value(Accounts::CONFIG_OWNER, $id, 'aitools');
+	}
+
+	/**
+	 * Without a stored id (eg. a fresh install, whose users and groups use ids 1..N without any gap),
+	 * the reserved id is used and stored, independent of the existing account_ids
+	 */
+	public function testOwnerIdWithoutStoredIdUsesReservedId()
+	{
+		$this->setStoredOwnerId(null);
+
+		$this->assertSame(Accounts::RESERVED_OWNER_ID, Accounts::ownerId());
+		$this->assertEquals(Accounts::RESERVED_OWNER_ID, Api\Config::read('aitools')[Accounts::CONFIG_OWNER] ?? null,
+			'reserved owner id must be stored, so it stays stable');
+		$this->assertSame(0, Api\Accounts::getInstance()->exists(Accounts::RESERVED_OWNER_ID));
+		$this->assertGreaterThan((int)$GLOBALS['egw']->db->select('egw_accounts', 'MAX(account_id)', false, __LINE__, __FILE__)->fetchColumn(),
+			Accounts::RESERVED_OWNER_ID, 'reserved owner id must not (yet) be handed out by autoincrement');
+
+		// trigger accounts work with it
+		$acc_id = $this->create();
+		$this->assertTrue(Accounts::isTriggerAccount($acc_id));
+		$this->assertArrayHasKey($acc_id, Accounts::search());
+	}
+
+	/**
+	 * Installs which already stored an owner id (picked below the highest account_id by earlier versions)
+	 * keep using it, as their trigger accounts and credentials are stored for it
+	 */
+	public function testStoredOwnerIdIsKept()
+	{
+		$max = (int)$GLOBALS['egw']->db->select('egw_accounts', 'MAX(account_id)', false, __LINE__, __FILE__)->fetchColumn();
+		for ($free = $max+1000; Api\Accounts::getInstance()->exists($free); ++$free) ;
+		$this->setStoredOwnerId($free);
+
+		$this->assertSame($free, Accounts::ownerId());
+	}
+
+	public function testStoredOwnerIdOfARealAccountThrows()
+	{
+		$this->setStoredOwnerId((int)$GLOBALS['egw_info']['user']['account_id']);
+
+		$this->expectException(Api\Exception\AssertionFailed::class);
+		Accounts::ownerId();
 	}
 
 	public function testCreateStoresSystemEncryptedCredentialsReadableWithoutSession()

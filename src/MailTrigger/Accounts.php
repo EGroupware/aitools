@@ -30,41 +30,42 @@ class Accounts
 	const CONFIG_OWNER = 'mail_trigger_owner_id';
 
 	/**
-	 * How many free ids below the highest account_id we try, before giving up
+	 * account_id reserved for the owner of trigger accounts on installs which did not yet store one
+	 *
+	 * The highest value the 4-byte signed account_id columns (egw_accounts, egw_ea_valid, egw_ea_credentials)
+	 * can hold: SQL autoincrement and the LDAP/AD id allocation count upwards from low numbers, so a real
+	 * user or group only gets it once the whole id range is used up. Unlike a free id below the highest
+	 * used one, it does not depend on gaps in the existing ids, which a fresh install does not have, and it
+	 * is never the id of a deleted account, which restoring or re-importing accounts could bring back.
 	 */
-	const MAX_ID_TRIES = 1000;
+	const RESERVED_OWNER_ID = 0x7FFFFFFF;
 
 	/**
 	 * The never existing account_id, for which trigger accounts are valid
 	 *
-	 * Picked once (a free id below the highest used account_id, so autoincrement will never hand
-	 * it out) and stored in the app config.
+	 * An id already stored in the app config is used unchanged, as existing trigger accounts and their
+	 * credentials are stored for it. Otherwise RESERVED_OWNER_ID is stored and used.
 	 *
 	 * @return int
-	 * @throws Api\Exception\AssertionFailed if the stored id meanwhile belongs to a real account
-	 *  (the trigger accounts would then be visible to that user), or no free id could be found
+	 * @throws Api\Exception\AssertionFailed if the id belongs to a real account (the trigger accounts
+	 *  would then be visible to that user)
 	 */
 	public static function ownerId() : int
 	{
-		if (($id = (int)(Api\Config::read('aitools')[self::CONFIG_OWNER] ?? 0)) > 0)
+		$id = (int)(Api\Config::read('aitools')[self::CONFIG_OWNER] ?? 0);
+		if (($store = $id <= 0))
 		{
-			if (self::accountExists($id))
-			{
-				throw new Api\Exception\AssertionFailed("The account_id $id reserved for mail-trigger accounts now belongs to a real account!");
-			}
-			return $id;
+			$id = self::RESERVED_OWNER_ID;
 		}
-		$max = (int)$GLOBALS['egw']->db->select(Api\Accounts\Sql::TABLE, 'MAX(account_id)', false,
-			__LINE__, __FILE__)->fetchColumn();
-		for ($id = $max-1; $id > 0 && $id > $max-self::MAX_ID_TRIES; $id--)
+		if (self::accountExists($id))
 		{
-			if (!self::accountExists($id))
-			{
-				Api\Config::save_value(self::CONFIG_OWNER, $id, 'aitools');
-				return $id;
-			}
+			throw new Api\Exception\AssertionFailed("The account_id $id reserved for mail-trigger accounts belongs to a real account!");
 		}
-		throw new Api\Exception\AssertionFailed("Could not find a free account_id below $max for mail-trigger accounts!");
+		if ($store)
+		{
+			Api\Config::save_value(self::CONFIG_OWNER, $id, 'aitools');
+		}
+		return $id;
 	}
 
 	/**
