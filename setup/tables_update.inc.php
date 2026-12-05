@@ -112,7 +112,7 @@ EOF,
 	{
 		[$label, $prompt, $disabled, $extra, $apps] = $data + [null, null, null, null, null];
 		// do NOT update disabled prompts, as the admin might have enabled and changed them
-		if ($disabled === true && $db->select('egw_ai_prompts', 'COUNT(*)', ['prompt_name' => $name, 'prompt_disabled IS NOT NULL'],
+		if ($disabled === true && $db->select('egw_ai_prompts', 'COUNT(*)', ['prompt_name' => $name, Api\Db\SqlFragment::raw('prompt_disabled IS NOT NULL')],
 			__LINE__, __FILE__, false, '', 'aitools')->fetchColumn())
 		{
 			continue;
